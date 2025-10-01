@@ -14,46 +14,62 @@ class TaskController extends Controller
         return view('tasks.index', compact('tasks'));
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'due_date' => 'nullable|date',
-            'status' => 'nullable|in:pending,completed',
-            'category_id' => 'nullable|exists:categories,id',
-        ]);
+   public function store(Request $request)
+{
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'description' => 'nullable|string',
+        'due_date' => 'nullable|date',
+        'status' => 'nullable|in:pending,completed',
+        'category_id' => 'nullable|exists:categories,id',
+    ]);
 
-        Auth::guard('student')->user()->tasks()->create($request->all());
+    // yeh naya code
+    $task = new Task($request->all());
+    $task->student_id = Auth::guard('student')->id(); // logged-in student ka id save
+    $task->save();
 
-        return redirect()->route('tasks.index')->with('success', 'Task added successfully');
-    }
+    return response()->json([
+        'success' => true,
+        'message' => 'Task added successfully',
+        'task' => $task
+    ]);
+}
+
 
     public function update(Request $request, Task $task)
-    {
-        $this->authorizeTask($task);
+{
+    $this->authorizeTask($task);
 
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'due_date' => 'nullable|date',
-            'status' => 'nullable|in:pending,completed',
-            'category_id' => 'nullable|exists:categories,id',
-        ]);
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'description' => 'nullable|string',
+        'due_date' => 'nullable|date',
+        'status' => 'nullable|in:pending,completed',
+        'category_id' => 'nullable|exists:categories,id',
+    ]);
 
-        $task->update($request->all());
+    $task->update($request->all());
 
-        return redirect()->route('tasks.index')->with('success', 'Task updated successfully');
-    }
+    return response()->json([
+        'success' => true,
+        'message' => 'Task updated successfully',
+        'task' => $task
+    ]);
+}
 
+    
     public function destroy(Task $task)
-    {
-        $this->authorizeTask($task);
-        $task->delete();
-        return redirect()->route('tasks.index')->with('success', 'Task deleted successfully');
-    }
+{
+    $this->authorizeTask($task);
+    $task->delete();
 
-    private function authorizeTask(Task $task)
+    return response()->json([
+        'success' => true,
+        'message' => 'Task deleted successfully'
+    ]);
+}
+ private function authorizeTask(Task $task)
     {
         if ($task->student_id !== Auth::guard('student')->id()) {
             abort(403, 'Unauthorized action.');

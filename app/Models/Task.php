@@ -19,10 +19,9 @@ class Task extends Model
     ];
 
     public function student()
-    {
-        return $this->belongsTo(Student::class);
-    }
-
+{
+    return $this->belongsTo(\App\Models\Student::class, 'student_id');
+}
     public function category()
     {
         return $this->belongsTo(Category::class);

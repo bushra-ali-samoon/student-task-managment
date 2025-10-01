@@ -15,10 +15,14 @@ Route::get('student/login', [StudentLoginController::class, 'showLoginForm'])->n
 Route::post('student/login', [StudentLoginController::class, 'login']);
 Route::post('student/logout', [StudentLoginController::class, 'logout'])->name('student.logout');
 
-// Protected Dashboard
-Route::get('student/dashboard', function(){
-    return "Welcome Student!";
-})->middleware('auth:student');
+// Route::get('student/dashboard', function(){
+//     return view('students.dashboard');
+// })->middleware('auth:student');
+ 
+
+Route::get('student/dashboard', [StudentLoginController::class, 'dashboard'])
+    ->name('student.dashboard')
+    ->middleware('auth:student');
 
 
 Route::middleware('auth:student')->group(function () {

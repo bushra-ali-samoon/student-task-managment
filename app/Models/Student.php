@@ -18,9 +18,13 @@ class Student extends Authenticatable
     protected $hidden = [
         'password',
     ];
-    public function tasks()
+//     public function tasks()
+// {
+//     return $this->hasMany(Task::class);
+// }
+ public function tasks()
 {
-    return $this->hasMany(Task::class);
+    return $this->hasMany(\App\Models\Task::class, 'student_id');
 }
- 
+
 }

@@ -14,6 +14,15 @@ class StudentLoginController extends Controller
     $students = Student::all(); // fetch all students 
     return $students;
 }
+public function dashboard()
+{
+    $student = Auth::guard('student')->user(); // logged in student
+    $tasks = $student->tasks; // student ke tasks
+    $students = \App\Models\Student::all(); // all students list
+
+    return view('students.dashboard', compact('student', 'tasks', 'students'));
+}
+
 
     public function showLoginForm()
     {
@@ -21,21 +30,38 @@ class StudentLoginController extends Controller
     }
 
     public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
-        ]);
+{
+    $credentials = $request->validate([
+        'email' => 'required|email',
+        'password' => 'required|string',
+    ]);
 
-        if (Auth::guard('student')->attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended('/student/dashboard');
+    if (Auth::guard('student')->attempt($credentials)) {
+        $request->session()->regenerate();
+
+        // ✅ AJAX response
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Login successful',
+                'redirect' => url('/student/dashboard')
+            ]);
         }
 
-        return back()->withErrors([
-            'email' => 'Invalid credentials',
-        ]);
+        return redirect()->intended('/student/dashboard');
     }
+
+    if ($request->ajax()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Invalid credentials'
+        ], 401);
+    }
+
+    return back()->withErrors([
+        'email' => 'Invalid credentials',
+    ]);
+}
 
     public function logout(Request $request)
     {

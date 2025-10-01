@@ -17,17 +17,22 @@ class StudentRegisterController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:students,email',
             'password' => 'required|string|min:6|confirmed',
         ]);
 
-        Student::create([
-            'name' => $request->name,
-            'email' => $request->email,
+        $student = Student::create([
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
-        return redirect()->route('student.login')->with('success', 'Registration successful. Please login.');
+         
+        return response()->json([
+            'success' => true,
+            'message' => 'Registration successful. Please login.',
+            'student' => $student
+        ]);
     }
 }
